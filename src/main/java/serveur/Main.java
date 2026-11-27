@@ -2,11 +2,13 @@ package serveur;
 
 import modele.Personne;
 import modele.Evenement;
+import modele.Message;
 import serveur.bdd.ConnexionBD;
 import serveur.bdd.InitBase;
 import serveur.dao.PersonneDao;
 import serveur.service.Authentification;
 import serveur.dao.EvenementDao;
+import serveur.dao.MessageDao;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -71,5 +73,14 @@ public class Main {
         System.out.println("  par id 1   : " + evenements.trouver(1).map(Evenement::getNom).orElse("introuvable"));
         System.out.println("  id 999     : " + evenements.trouver(999).map(Evenement::getNom).orElse("introuvable"));
         System.out.println("  tous       : " + evenements.trouverTous().size() + " événement(s)");
+
+        // --- Test MessageDao ---
+        MessageDao messages = new MessageDao();
+        System.out.println("\nMessageDao :");
+        System.out.println("  par id 1   : " + messages.trouver(1).map(Message::getContenu).orElse("introuvable"));
+        System.out.println("  id 999     : " + messages.trouver(999).map(Message::getContenu).orElse("introuvable"));
+        System.out.println("  tous       : " + messages.trouverTous().size() + " message(s)");
+        System.out.println("  par événement 1 : " + messages.trouverParEvenement(1).size() + " message(s)");
+        System.out.println("  par événement 999 : " + messages.trouverParEvenement(999).size() + " message(s)");
     }
 }
