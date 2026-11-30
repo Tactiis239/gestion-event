@@ -7,7 +7,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
-/** Dialogue avec un client, dans son propre thread. Pour l'instant : renvoie chaque ligne reçue. */
+/** Dialogue avec un client, dans son propre thread : lit une requête par ligne et renvoie la réponse. */
 public class GestionClient implements Runnable {
     private final Socket socket;
 
@@ -23,11 +23,12 @@ public class GestionClient implements Runnable {
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             PrintWriter pw = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
 
+            // Un objet Commandes par client : il retient la personne connectée sur cette socket
+            Commandes commandes = new Commandes();
+
             String ligne;
             while ((ligne = br.readLine()) != null) {
-                pw.println(ligne);
-                // TODO: enlever après tests
-                System.out.println(ligne);
+                pw.println(commandes.traiter(ligne));
             }
         } catch (IOException e) {
             System.out.println("Erreur avec un client : " + e.getMessage());
