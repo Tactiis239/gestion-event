@@ -1,6 +1,9 @@
 package serveur.dao;
 
+import modele.Besoin;
 import modele.Evenement;
+import modele.Invitation;
+import modele.Message;
 import modele.Personne;
 import modele.TypeEvenement;
 import serveur.bdd.ConnexionBD;
@@ -36,6 +39,17 @@ public class EvenementDao implements Dao<Evenement> {
         );
         for (int i = 1; i < organisateurs.size(); i++) {
             evenement.ajouterOrganisateur(createur, organisateurs.get(i));
+        }
+
+        // On recharge aussi le contenu de l'événement : sans cela, pas de participants ni de budget
+        for (Invitation invitation : InvitationDao.trouverParEvenement(c, idEvenement)) {
+            evenement.restaurerInvitation(invitation);
+        }
+        for (Besoin besoin : BesoinDao.trouverParEvenement(c, idEvenement, evenement.getParticipants())) {
+            evenement.restaurerBesoin(besoin);
+        }
+        for (Message message : new MessageDao().trouverParEvenement(idEvenement)) {
+            evenement.restaurerMessage(message);
         }
         return evenement;
     }
@@ -112,7 +126,8 @@ public class EvenementDao implements Dao<Evenement> {
                 FROM personne p
                 JOIN organiser o ON o.id_personne = p.id_personne
                 WHERE o.id_evenement = ?
-                """;
+                ORDER BY o.rowid
+                """;   // rowid = ordre d'insertion dans SQLite : le créateur reste le premier
         List<Personne> organisateurs = new ArrayList<>();
 
         try (PreparedStatement ps = c.prepareStatement(sql)) {

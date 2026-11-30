@@ -65,7 +65,9 @@ public class PersonneDao implements Dao<Personne> {
             ps.setString(6, p.getDateNaissance() == null ? null : p.getDateNaissance().toString());
             ps.executeUpdate();
             try (ResultSet cles = ps.getGeneratedKeys()) {
-                cles.next();
+                if (!cles.next()) {
+                    throw new DaoException("La base n'a pas retourné l'identifiant de la personne", null);
+                }
                 p.setId(cles.getInt(1));
             }
             return p.getId();

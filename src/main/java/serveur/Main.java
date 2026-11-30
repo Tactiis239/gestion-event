@@ -74,6 +74,19 @@ public class Main {
         System.out.println("  id 999     : " + evenements.trouver(999).map(Evenement::getNom).orElse("introuvable"));
         System.out.println("  tous       : " + evenements.trouverTous().size() + " événement(s)");
 
+        // L'événement est rechargé en entier, et les personnes sont reconnues même relues séparément
+        Evenement anniversaire = evenements.trouver(1).get();
+        Personne chloe = personnes.trouverParEmail("chloe@example.org").get();
+        Personne david = personnes.trouverParEmail("david@example.org").get();
+        Personne alice = personnes.trouverParEmail("alice@example.org").get();
+        System.out.println("  invitations : " + anniversaire.getInvitations().size()
+                + ", besoins : " + anniversaire.getBesoins().size()
+                + ", messages : " + anniversaire.getMessages().size());
+        System.out.println("  budget     : " + anniversaire.calculerBudget() + " €");
+        System.out.println("  Chloé organisatrice : " + anniversaire.estOrganisateur(chloe));
+        System.out.println("  David participant   : " + anniversaire.estParticipant(david));
+        System.out.println("  Alice participante  : " + anniversaire.estParticipant(alice) + " (n'a pas encore répondu)");
+
         // --- Test MessageDao ---
         MessageDao messages = new MessageDao();
         System.out.println("\nMessageDao :");
