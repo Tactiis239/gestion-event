@@ -51,6 +51,29 @@ public class Personne {
         return Period.between(dateNaissance, LocalDate.now()).getYears();
     }
 
+    /**
+     * Deux objets Personne représentent la même personne s'ils ont le même identifiant.
+     * Nécessaire car chaque lecture en base crée un nouvel objet : sans cela,
+     * organisateurs.contains(p) ne reconnaîtrait jamais la personne connectée.
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Personne)) {
+            return false;
+        }
+        Personne autre = (Personne) o;
+        // id == 0 : personne pas encore enregistrée en base, on ne peut pas la comparer par id
+        return id != 0 && id == autre.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return id;
+    }
+
     // Accesseurs
 
     public int getId() {

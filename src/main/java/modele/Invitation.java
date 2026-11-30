@@ -19,6 +19,16 @@ public class Invitation {
         this.dateInvitation = LocalDateTime.now();
     }
 
+    /** Invitation relue depuis la base : on reprend le statut et la date enregistrés. */
+    public Invitation(Personne invite, StatutInvitation statut, LocalDateTime dateInvitation) {
+        if (invite == null || statut == null || dateInvitation == null) {
+            throw new IllegalArgumentException("L'invité, le statut et la date sont obligatoires");
+        }
+        this.invite = invite;
+        this.statut = statut;
+        this.dateInvitation = dateInvitation;
+    }
+
     public void accepter() {
         statut = StatutInvitation.ACCEPTEE;
     }

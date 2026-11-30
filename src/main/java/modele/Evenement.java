@@ -75,7 +75,7 @@ public class Evenement {
             throw new IllegalStateException("Cette personne est déjà organisatrice");
         }
         for (Invitation invitation : invitations) {
-            if (invitation.getInvite() == p) {
+            if (invitation.getInvite().equals(p)) {
                 throw new IllegalStateException("Cette personne est déjà invitée");
             }
         }
@@ -86,7 +86,7 @@ public class Evenement {
 
     public void repondreInvitation(Personne invite, boolean accepte) {
         for (Invitation invitation : invitations) {
-            if (invitation.getInvite() == invite) {
+            if (invitation.getInvite().equals(invite)) {
                 if (accepte) {
                     invitation.accepter();
                 } else {
@@ -149,6 +149,17 @@ public class Evenement {
         b.acheter(acheteur);
     }
 
+    /** Un participant décide lui-même de prendre en charge un besoin. */
+    public void prendreEnCharge(Personne participant, Besoin b) {
+        if (!estParticipant(participant)) {
+            throw new AccesRefuseException("seul un participant peut prendre en charge un besoin");
+        }
+        if (!besoins.contains(b)) {
+            throw new IllegalArgumentException("Ce besoin n'appartient pas à l'événement");
+        }
+        b.acheter(participant);
+    }
+
     public void envoyerMessage(Message m) {
         if (m == null) {
             throw new IllegalArgumentException("Le message est obligatoire");
@@ -159,10 +170,26 @@ public class Evenement {
         messages.add(m);
     }
 
+    // Rechargement depuis la base (réservé aux DAO) : on remet ce qui existait déjà,
+    // sans vérifier les droits puisque les règles ont été contrôlées au moment de l'enregistrement.
+
+    public void restaurerInvitation(Invitation invitation) {
+        invitations.add(invitation);
+    }
+
+    public void restaurerBesoin(Besoin besoin) {
+        besoins.add(besoin);
+    }
+
+    public void restaurerMessage(Message message) {
+        messages.add(message);
+    }
+
     public List<Personne> getParticipants() {
         List<Personne> participants = new ArrayList<>(organisateurs);
         for (Invitation invitation : invitations) {
-            if (invitation.estAcceptee()) {
+            // contains : un invité devenu co-organisateur ne doit pas apparaître deux fois
+            if (invitation.estAcceptee() && !participants.contains(invitation.getInvite())) {
                 participants.add(invitation.getInvite());
             }
         }

@@ -13,17 +13,7 @@ public class Message {
 
     /** Nouveau message associé à un événement déjà enregistré. */
     public Message(int id, int idEvenement, Personne envoyeur, String contenu, LocalDateTime date) {
-        this(id, idEvenement, envoyeur, contenu, date, false);
-    }
-
-    /** Conservé pour les anciens appels ; ce message doit être associé avant l'insertion en base. */
-    public Message(int id, Personne envoyeur, String contenu, LocalDateTime date) {
-        this(id, 0, envoyeur, contenu, date, true);
-    }
-
-    private Message(int id, int idEvenement, Personne envoyeur, String contenu, LocalDateTime date,
-                    boolean evenementAbsentAutorise) {
-        if (idEvenement < 0 || (idEvenement == 0 && !evenementAbsentAutorise)) {
+        if (idEvenement <= 0) {
             throw new IllegalArgumentException("L'événement du message est obligatoire");
         }
         if (date == null) {
