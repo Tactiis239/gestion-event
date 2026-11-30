@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 
+/** Dialogue avec un client, dans son propre thread. Pour l'instant : renvoie chaque ligne reçue. */
 public class GestionClient implements Runnable {
-    Socket socket;
+    private final Socket socket;
 
     public GestionClient(Socket s) {
         this.socket = s;
@@ -16,22 +18,24 @@ public class GestionClient implements Runnable {
     @Override
     public void run() {
         try {
-            BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            PrintWriter pw = new PrintWriter(socket.getOutputStream(), true);
+            // UTF-8 des deux côtés, sinon les accents sont abîmés selon la machine
+            BufferedReader br = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            PrintWriter pw = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
 
-                String ligne;
-                while ((ligne = br.readLine()) != null) {
-                    pw.println(ligne);
-                    // TODO: enlever après tests
-                    System.out.println(ligne);
-                }
-        } catch (Exception e) {
-            System.out.println("Erreur.");
+            String ligne;
+            while ((ligne = br.readLine()) != null) {
+                pw.println(ligne);
+                // TODO: enlever après tests
+                System.out.println(ligne);
+            }
+        } catch (IOException e) {
+            System.out.println("Erreur avec un client : " + e.getMessage());
         } finally {
             try {
                 socket.close();
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                System.out.println("Fermeture de la connexion impossible : " + e.getMessage());
             }
         }
     }

@@ -14,13 +14,14 @@ cp src/main/resources/db.properties.example src/main/resources/db.properties
 mvn compile exec:java
 ```
 
-Pour l'instant, `serveur.Main` crée la base SQLite et affiche le contenu de chaque table.
+Pour l'instant, `serveur.Main` crée la base SQLite, affiche le nombre de lignes de chaque table et teste les DAO.
+`serveur.Serveur` lance le serveur de sockets (port 5001), qui renvoie pour le moment chaque ligne reçue.
 
 ## Structure
 
 | Dossier | Contenu |
 |---|---|
 | `src/main/java/modele/` | Classes métier |
-| `src/main/java/serveur/` | Accès à la base (`bdd`, `dao`) |
+| `src/main/java/serveur/` | Serveur de sockets, accès à la base (`bdd`, `dao`), services (`service`) |
 | `src/main/resources/` | Scripts SQL et modèle de configuration |
 | `doc/` | Cahier des charges, diagramme de classes (`uml/`), MCD et MLD (`bdd/`) |
