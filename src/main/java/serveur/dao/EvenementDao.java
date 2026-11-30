@@ -74,6 +74,59 @@ public class EvenementDao implements Dao<Evenement> {
         }
     }
 
+    /** Récupère les événements qu'une personne organise ou auxquels elle est invitée, du plus proche au plus lointain. */
+    public List<Evenement> trouverParPersonne(int idPersonne) {
+        String sql = """
+                SELECT * FROM evenement
+                WHERE id_evenement IN (SELECT id_evenement FROM organiser WHERE id_personne = ?)
+                   OR id_evenement IN (SELECT id_evenement FROM invitation WHERE id_personne = ?)
+                ORDER BY date_evenement
+                """;
+        List<Evenement> liste = new ArrayList<>();
+        try (Connection c = ConnexionBD.get();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, idPersonne);
+            ps.setInt(2, idPersonne);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    liste.add(lire(c, rs));
+                }
+            }
+            return liste;
+        } catch (SQLException e) {
+            throw new DaoException("Lecture des événements impossible", e);
+        }
+    }
+
+    /** Enregistre les nouvelles informations d'un événement déjà en base. */
+    public void modifier(Connection c, Evenement evenement) {
+        String sql = "UPDATE evenement SET nom = ?, lieu = ?, prix = ?, description = ?, date_evenement = ?, type = ? "
+                + "WHERE id_evenement = ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, evenement.getNom());
+            ps.setString(2, evenement.getLieu());
+            ps.setDouble(3, evenement.getPrix());
+            ps.setString(4, evenement.getDescription());
+            ps.setString(5, evenement.getDateEvenement().toString());
+            ps.setString(6, evenement.getType().toString());
+            ps.setInt(7, evenement.getId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DaoException("Modification de l'événement impossible", e);
+        }
+    }
+
+    public void ajouterOrganisateur(Connection c, int idEvenement, int idPersonne) {
+        String sql = "INSERT INTO organiser (id_evenement, id_personne) VALUES (?, ?)";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, idEvenement);
+            ps.setInt(2, idPersonne);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DaoException("Ajout de l'organisateur impossible", e);
+        }
+    }
+
     @Override
     public int creer(Connection c, Evenement evenement) {
         String sql = "INSERT INTO evenement (nom, lieu, prix, banniere, description, date_evenement, type) "
