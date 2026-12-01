@@ -1,5 +1,6 @@
 package serveur;
 
+import commun.ConfigReseau;
 import serveur.bdd.InitBase;
 
 import java.io.IOException;
@@ -8,7 +9,7 @@ import java.net.Socket;
 
 /** Serveur multi-clients : un thread par client connecté. */
 public class Serveur {
-    private static final int PORT = 5001;
+    private static final int PORT = ConfigReseau.port();
 
     public static void main(String[] args) throws IOException {
         // La base doit exister avant d'accepter des clients

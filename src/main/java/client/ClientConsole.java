@@ -1,5 +1,7 @@
 package client;
 
+import commun.ConfigReseau;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 public class ClientConsole {
 
     public static void main(String[] args) throws IOException {
-        try (Socket socket = new Socket("localhost", 5001)) {
+        try (Socket socket = new Socket(ConfigReseau.adresse(), ConfigReseau.port())) {
             BufferedReader serveur = new BufferedReader(
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             PrintWriter versServeur = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
